@@ -1,8 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "../cart/CartContext";
-import type { CheckoutForm, DeliveryType } from "../types";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  cartActions,
+  selectCartItems,
+  selectCartTotal,
+} from "../store/cartSlice";
+import {
+  ordersActions,
+  selectOrderError,
+  selectOrderSubmitStatus,
+  submitOrder,
+} from "../store/ordersSlice";
+import type { CheckoutForm, CreateOrderPayload, DeliveryType } from "../types";
 
 const INITIAL: CheckoutForm = {
   customer_name: "",
@@ -13,11 +24,21 @@ const INITIAL: CheckoutForm = {
 };
 
 export default function CheckoutPage() {
-  const { items, total, clear } = useCart();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const items = useAppSelector(selectCartItems);
+  const total: number = useAppSelector(selectCartTotal);
+  const status = useAppSelector(selectOrderSubmitStatus);
+  const error: string | null = useAppSelector(selectOrderError);
   const [form, setForm] = useState<CheckoutForm>(INITIAL);
 
-  if (items.length === 0) {
+  useEffect(() => {
+    return () => {
+      dispatch(ordersActions.resetSubmit());
+    };
+  }, [dispatch]);
+
+  if (items.length === 0 && status !== "loading") {
     return <p>Корзина пуста — оформлять нечего.</p>;
   }
 
@@ -25,13 +46,22 @@ export default function CheckoutPage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
-    const orderId: number = Date.now();
-    const orderTotal: number = total;
-    const customerName: string = form.customer_name;
-    clear();
-    navigate(`/order/${orderId}`, { state: { total: orderTotal, customer_name: customerName } });
+    const payload: CreateOrderPayload = {
+      customer_name: form.customer_name,
+      customer_email: form.customer_email,
+      customer_phone: form.customer_phone,
+      delivery_type: form.delivery_type,
+      delivery_address: form.delivery_type === "delivery" ? form.delivery_address : null,
+      items: items.map((i) => ({ product_id: i.product.id, quantity: i.quantity })),
+    };
+    const result = await dispatch(submitOrder(payload));
+    if (submitOrder.fulfilled.match(result)) {
+      const orderId: number = result.payload.id;
+      dispatch(cartActions.clear());
+      navigate(`/order/${orderId}`);
+    }
   };
 
   return (
@@ -87,9 +117,14 @@ export default function CheckoutPage() {
             />
           </label>
         )}
+        {status === "failed" && error && (
+          <div className="error">Не удалось оформить заказ: {error}</div>
+        )}
         <div className="cart-summary">
           <div>К оплате: <strong>{total.toFixed(2)} ₽</strong></div>
-          <button type="submit" className="btn">Подтвердить</button>
+          <button type="submit" className="btn" disabled={status === "loading"}>
+            {status === "loading" ? "Отправка…" : "Подтвердить"}
+          </button>
         </div>
       </form>
     </div>

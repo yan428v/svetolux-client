@@ -1,9 +1,19 @@
+import { useEffect } from "react";
 import { Link, Outlet } from "react-router-dom";
-import { useCart } from "./cart/CartContext";
+import { useAppDispatch, useAppSelector } from "./store/hooks";
+import { selectCartCount } from "./store/cartSlice";
+import { fetchCategories, selectCategoriesStatus } from "./store/categoriesSlice";
 
 export default function App() {
-  const { items } = useCart();
-  const count: number = items.reduce((sum, i) => sum + i.quantity, 0);
+  const dispatch = useAppDispatch();
+  const count: number = useAppSelector(selectCartCount);
+  const categoriesStatus = useAppSelector(selectCategoriesStatus);
+
+  useEffect(() => {
+    if (categoriesStatus === "idle") {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, categoriesStatus]);
 
   return (
     <div className="layout">

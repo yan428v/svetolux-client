@@ -1,8 +1,15 @@
 import { Link } from "react-router-dom";
-import { useCart } from "../cart/CartContext";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  cartActions,
+  selectCartItems,
+  selectCartTotal,
+} from "../store/cartSlice";
 
 export default function CartPage() {
-  const { items, setQuantity, remove, total } = useCart();
+  const dispatch = useAppDispatch();
+  const items = useAppSelector(selectCartItems);
+  const total: number = useAppSelector(selectCartTotal);
 
   if (items.length === 0) {
     return (
@@ -37,13 +44,25 @@ export default function CartPage() {
                 <input
                   type="number"
                   min={1}
+                  max={i.product.stock}
                   value={i.quantity}
-                  onChange={(e) => setQuantity(i.product.id, Number(e.target.value))}
+                  onChange={(e) =>
+                    dispatch(
+                      cartActions.setQuantity({
+                        productId: i.product.id,
+                        quantity: Number(e.target.value),
+                      }),
+                    )
+                  }
                 />
               </td>
               <td>{(i.product.price * i.quantity).toFixed(2)} ₽</td>
               <td>
-                <button type="button" className="btn-link" onClick={() => remove(i.product.id)}>
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={() => dispatch(cartActions.remove(i.product.id))}
+                >
                   Удалить
                 </button>
               </td>
