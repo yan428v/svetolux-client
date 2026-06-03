@@ -46,3 +46,4 @@ export async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const PRODUCT_API: string = import.meta.env.VITE_PRODUCT_API_URL ?? "http://localhost:3001";
 export const ORDER_API: string = import.meta.env.VITE_ORDER_API_URL ?? "http://localhost:3002";
+export const ADMIN_API: string = import.meta.env.VITE_ADMIN_API_URL ?? "http://localhost:3003";

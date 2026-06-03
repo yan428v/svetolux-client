@@ -55,6 +55,20 @@ a:hover { text-decoration: underline; }
 .confirm { text-align: center; padding: 48px 16px; }
 .confirm h1 { color: #16a34a; }
 
+.admin-nav { display: flex; gap: 20px; align-items: center; }
+.admin-logout { color: #fbbf24; }
+.admin-login { max-width: 480px; margin: 48px auto; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.admin-filter { display: flex; gap: 8px; align-items: center; }
+.admin-form { max-width: 100%; margin-bottom: 24px; }
+.admin-form h2 { margin: 0; }
+.admin-checkbox { flex-direction: row; align-items: center; gap: 8px; }
+.admin-form-actions { display: flex; gap: 16px; align-items: center; }
+.admin-row-actions { display: flex; gap: 12px; }
+.admin-order { margin-bottom: 16px; }
+.admin-order-head { display: flex; justify-content: space-between; align-items: center; }
+.admin-order-customer { color: #374151; font-size: 14px; }
+
 @media (max-width: 720px) {
   .product { grid-template-columns: 1fr; }
   .header, .main { padding: 16px; }

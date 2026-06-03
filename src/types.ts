@@ -21,6 +21,19 @@ export type Product = {
   is_active: boolean;
 };
 
+export type ProductInput = {
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  category_id: number | null;
+  power_watts: number | null;
+  base_type: string | null;
+  color_temp: number | null;
+  stock: number;
+  is_active: boolean;
+};
+
 export type CartItem = {
   product: Product;
   quantity: number;
